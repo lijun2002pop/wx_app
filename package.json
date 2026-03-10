@@ -1,0 +1,19 @@
+{
+  "name": "good-things-share",
+  "version": "1.0.0",
+  "description": "好物分享小程序",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "tdesign-miniprogram": "^1.12.3"
+  },
+  "keywords": [
+    "miniprogram",
+    "wechat",
+    "tdesign"
+  ],
+  "author": "",
+  "license": "MIT"
+}

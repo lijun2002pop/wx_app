@@ -1,0 +1,94 @@
+<!--pages/detail/detail.wxml-->
+<view class="container">
+  <!-- 加载状态 -->
+  <t-loading wx:if="{{loading}}" theme="spinner" text="加载中..." size="48rpx"></t-loading>
+
+  <!-- 物品详情 -->
+  <view wx:if="{{!loading && item}}">
+    <!-- 图片轮播 -->
+    <t-swiper 
+      autoplay 
+      interval="3000" 
+      duration="500" 
+      list="{{item.imageList || [item.image]}}"
+      height="500rpx"
+    />
+
+    
+    <!-- 内容区域 -->
+    <view class="detail-content">
+      <!-- 标题 -->
+      <view class="detail-title">{{item.title}}</view>
+      
+      <!-- 价格 -->
+      <view class="detail-header">
+        <text class="detail-price">{{item.price}}</text>
+        <t-button
+          wx:if="{{item.link}}"
+          theme="primary"
+          size="small"
+          bindtap="openLink"
+          style="margin-left: 20rpx;"
+        >
+          购买链接
+        </t-button>
+      </view>
+      
+      <!-- 标签列表 -->
+      <view wx:if="{{item.tags && item.tags.length > 0}}" class="detail-tags">
+        <t-tag 
+          wx:for="{{item.tags}}" 
+          wx:for-item="tag"
+          wx:key="index"
+          theme="primary" 
+          size="large"
+          style="margin-right: 16rpx;"
+        >
+          {{tag}}
+        </t-tag>
+      </view>
+      
+      <!-- 描述 -->
+      <view class="detail-section">
+        <view class="section-title">物品描述</view>
+        <view class="detail-description">{{item.description}}</view>
+      </view>
+      
+      <!-- 信息列表 -->
+      <t-cell-group class="detail-info">
+        <t-cell title="发布日期" arrow="{{false}}" note="{{item.date}}"></t-cell>
+        <t-cell title="推荐值" arrow="{{false}}">
+          <view slot="note" class="likes-info">
+            <t-icon name="thumb-up" size="32rpx"></t-icon>
+            <text>{{item.recommend || item.likes || 0}}</text>
+          </view>
+        </t-cell>
+      </t-cell-group>
+    </view>
+    
+    <!-- 操作按钮 -->
+    <view style="padding: 20rpx; display: flex; gap: 20rpx;">
+      <t-button
+        theme="{{isRecommended ? 'warning' : 'primary'}}"
+        size="large"
+        block
+        bindtap="toggleRecommend"
+      >
+        <t-icon name="thumb-up" slot="icon"></t-icon>
+        {{isRecommended ? '取消推荐' : '推荐'}}
+      </t-button>
+      
+      <t-button
+        theme="default"
+        size="large"
+        block
+        open-type="share"
+      >
+        <t-icon name="share" slot="icon"></t-icon>
+        分享
+      </t-button>
+    </view>
+  </view>
+
+
+</view>

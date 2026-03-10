@@ -1,0 +1,197 @@
+<!--pages/publish/publish.wxml-->
+<view class="container {{pageLoaded ? 'page-loaded' : ''}}">
+
+  <!-- 表单 -->
+  <view class="form-card">
+    <view class="form-card-title">物品信息</view>
+    
+    <view class="form-card-content">
+      <!-- 物品名称 -->
+      <view class="form-item {{activeField === 'title' ? 'active' : ''}}">
+        <view class="form-label">
+          物品名称
+          <text class="hint-text">建议使用简洁明了的名称</text>
+        </view>
+        <t-input
+          value="{{formData.title}}"
+          placeholder="请输入物品名称"
+          data-field="title"
+          bind:change="onInputChange"
+          bind:focus="onInputFocus"
+          bind:blur="onInputBlur"
+          borderless
+        />
+      </view>
+
+      <!-- 物品描述 -->
+      <view class="form-item {{activeField === 'description' ? 'active' : ''}}">
+        <view class="form-label">物品描述</view>
+        <t-textarea
+          value="{{formData.description}}"
+          placeholder="请详细描述物品来源、特点、使用感受等"
+          data-field="description"
+          bind:change="onInputChange"
+          bind:focus="onTextareaFocus"
+          bind:blur="onTextareaBlur"
+          maxlength="200"
+          autosize
+          borderless
+          cursor-spacing="20"
+          show-confirm-bar="{{false}}"
+          adjust-position="{{true}}"
+        />
+        <view class="char-count">
+          {{formData.description.length}}/200
+        </view>
+      </view>
+
+      <!-- 价格 -->
+      <view class="form-item {{activeField === 'price' ? 'active' : ''}}">
+        <view class="form-label">
+          价格
+          <text class="hint-text">请输入物品的价格或价格范围</text>
+        </view>
+        <t-input
+          value="{{formData.price}}"
+          placeholder="例如：299"
+          data-field="price"
+          bind:change="onInputChange"
+          bind:focus="onInputFocus"
+          bind:blur="onInputBlur"
+          borderless
+        />
+      </view>
+
+      <!-- 购买链接 -->
+      <view class="form-item {{activeField === 'link' ? 'active' : ''}}">
+        <view class="form-label">
+          购买链接
+          <text class="hint-text">可选，填写商品购买地址</text>
+        </view>
+        <t-input
+          value="{{formData.link}}"
+          placeholder="例如：https://example.com/product"
+          data-field="link"
+          bind:change="onInputChange"
+          bind:focus="onInputFocus"
+          bind:blur="onInputBlur"
+          borderless
+        />
+      </view>
+
+      <!-- 标签 -->
+      <view class="form-item {{activeField === 'tags' ? 'active' : ''}}">
+        <view class="form-label">
+          标签
+          <text class="hint-text">可选，最多{{maxTags}}个</text>
+        </view>
+        <view class="tag-input-container">
+          <t-input
+            value="{{tagInput}}"
+            placeholder="输入标签后点击添加"
+            bind:change="onTagInputChange"
+            bind:focus="onTagFocus"
+            bind:blur="onTagBlur"
+            clearable
+            borderless
+          />
+          <t-button
+            theme="primary"
+            size="small"
+            bindtap="addTag"
+            style="width: 120rpx; padding: 0 16rpx;"
+          >
+            添加
+          </t-button>
+        </view>
+        
+        <!-- 已添加的标签列表 -->
+        <view wx:if="{{formData.tags.length > 0}}" class="tags-list">
+          <view 
+            wx:for="{{formData.tags}}" 
+            wx:key="index" 
+            class="tag-item"
+          >
+            <text>{{item}}</text>
+            <view class="tag-delete" data-index="{{index}}" catchtap="deleteTag">
+              <t-icon name="close" size="24rpx" color="#fff"></t-icon>
+            </view>
+          </view>
+        </view>
+        <view class="tag-count">{{formData.tags.length}}/{{maxTags}}</view>
+      </view>
+
+      <!-- 图片上传 -->
+      <view class="form-item">
+        <view class="form-label">
+          物品图片
+          <text class="hint-text">可选，最多{{maxImages}}张</text>
+        </view>
+        <view class="image-upload-container">
+          <!-- 已上传的图片 -->
+          <view 
+            wx:for="{{formData.images}}" 
+            wx:key="index" 
+            class="image-item"
+          >
+            <image 
+              src="{{item}}" 
+              class="uploaded-image"
+              mode="aspectFill"
+              data-src="{{item}}"
+              bindtap="previewImage"
+            />
+            <view class="image-delete" data-index="{{index}}" catchtap="deleteImage">
+              <t-icon name="close" size="24rpx" color="#fff"></t-icon>
+            </view>
+          </view>
+          
+          <!-- 上传按钮 -->
+          <view 
+            wx:if="{{formData.images.length < maxImages}}" 
+            class="image-upload-btn"
+            bindtap="chooseImage"
+          >
+            <t-icon name="add" size="48rpx" color="#4facfe"></t-icon>
+            <text class="upload-text">上传图片</text>
+          </view>
+        </view>
+        <view class="image-count">{{formData.images.length}}/{{maxImages}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="button-container">
+    <t-button
+      theme="default"
+      size="large"
+      block
+      bindtap="resetForm"
+      wx:if="{{!submitting}}"
+    >
+      重置
+    </t-button>
+    
+    <t-button
+      theme="primary"
+      size="large"
+      block
+      bindtap="submitForm"
+      loading="{{submitting}}"
+      wx:if="{{!submitting}}"
+    >
+      发布好物
+    </t-button>
+    
+    <t-button
+      theme="primary"
+      size="large"
+      block
+      loading="{{submitting}}"
+      wx:if="{{submitting}}"
+    >
+      发布中...
+    </t-button>
+  </view>
+</view>
