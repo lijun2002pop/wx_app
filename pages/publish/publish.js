@@ -215,12 +215,73 @@ Page({
       mediaType: ['image'],
       sourceType: ['album', 'camera'],
       success: (res) => {
-        const tempFiles = res.tempFiles.map(file => file.tempFilePath)
+        wx.showLoading({
+          title: '图片处理中...'
+        })
         
-        this.setData({
-          'formData.images': [...images, ...tempFiles]
+        const tempFiles = res.tempFiles
+        const compressTasks = tempFiles.map(file => this.compressImage(file.tempFilePath))
+        
+        Promise.all(compressTasks).then(compressedPaths => {
+          this.setData({
+            'formData.images': [...images, ...compressedPaths]
+          })
+          wx.hideLoading()
+        }).catch(() => {
+          // 压缩失败使用原图
+          this.setData({
+            'formData.images': [...images, ...tempFiles.map(f => f.tempFilePath)]
+          })
+          wx.hideLoading()
         })
       }
+    })
+  },
+
+  // 压缩图片
+  compressImage(src) {
+    return new Promise((resolve, reject) => {
+      // 先获取图片信息
+      wx.getImageInfo({
+        src: src,
+        success: (imgInfo) => {
+          const maxWidth = 1080 // 最大宽度
+          const maxHeight = 1080 // 最大高度
+          let targetWidth = imgInfo.width
+          let targetHeight = imgInfo.height
+          
+          // 计算压缩后的尺寸
+          if (targetWidth > maxWidth || targetHeight > maxHeight) {
+            const ratio = Math.min(maxWidth / targetWidth, maxHeight / targetHeight)
+            targetWidth = Math.floor(targetWidth * ratio)
+            targetHeight = Math.floor(targetHeight * ratio)
+          }
+          
+          // 使用 canvas 压缩图片
+          const ctx = wx.createCanvasContext('compressCanvas')
+          ctx.drawImage(src, 0, 0, targetWidth, targetHeight)
+          ctx.draw(false, () => {
+            wx.canvasToTempFilePath({
+              canvasId: 'compressCanvas',
+              width: targetWidth,
+              height: targetHeight,
+              destWidth: targetWidth,
+              destHeight: targetHeight,
+              fileType: 'jpg',
+              quality: 0.8, // 压缩质量 0.8
+              success: (res) => {
+                resolve(res.tempFilePath)
+              },
+              fail: () => {
+                reject()
+              }
+            })
+          })
+        },
+        fail: () => {
+          reject()
+        }
+      })
     })
   },
 
@@ -255,6 +316,24 @@ Page({
     if (!this.validateForm(formData)) {
       return
     }
+
+    // 检查是否登录
+    const app = getApp()
+    const userInfo = app.getUserInfo()
+    if (!userInfo) {
+      wx.showModal({
+        title: '提示',
+        content: '发布内容需要先登录，是否前往登录？',
+        success: (res) => {
+          if (res.confirm) {
+            wx.navigateTo({
+              url: '/pages/profile/profile'
+            })
+          }
+        }
+      })
+      return
+    }
     
     this.setData({
       submitting: true
@@ -262,7 +341,6 @@ Page({
     
     // 模拟提交过程
     setTimeout(() => {
-      const app = getApp()
       // 使用第一张图片作为主图，如果没有图片则使用默认图片
       const defaultImage = 'https://img.freepik.com/free-photo/blank-white-paper-texture-background_23-2148204180.jpg'
       const itemData = {
@@ -270,7 +348,10 @@ Page({
         image: formData.images.length > 0 ? formData.images[0] : defaultImage,
         imageList: formData.images.length > 0 ? formData.images : [defaultImage],
         category: formData.tags.length > 0 ? formData.tags[0] : '其他',
-        tags: formData.tags.length > 0 ? formData.tags : ['其他']
+        tags: formData.tags.length > 0 ? formData.tags : ['其他'],
+        userId: userInfo.userId,
+        userName: userInfo.nickName,
+        userAvatar: userInfo.avatarUrl
       }
       const newItem = app.addItem(itemData)
       

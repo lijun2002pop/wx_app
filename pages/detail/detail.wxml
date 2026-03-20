@@ -66,29 +66,89 @@
       </t-cell-group>
     </view>
     
+    <!-- 发布者信息 -->
+    <view wx:if="{{item.userName}}" class="publisher-section">
+      <view class="section-title">发布者</view>
+      <view class="publisher-info">
+        <image class="publisher-avatar" src="{{item.userAvatar}}" mode="aspectFill" wx:if="{{item.userAvatar}}" />
+        <view class="publisher-avatar-placeholder" wx:else>
+          <t-icon name="user" size="40rpx" color="#667eea" />
+        </view>
+        <text class="publisher-name">{{item.userName}}</text>
+      </view>
+    </view>
+
     <!-- 操作按钮 -->
-    <view style="padding: 20rpx; display: flex; gap: 20rpx;">
-      <t-button
-        theme="{{isRecommended ? 'warning' : 'primary'}}"
-        size="large"
-        block
-        bindtap="toggleRecommend"
-      >
-        <t-icon name="thumb-up" slot="icon"></t-icon>
-        {{isRecommended ? '取消推荐' : '推荐'}}
-      </t-button>
+    <view class="action-buttons">
+      <view class="action-btn {{isRecommended ? 'active' : ''}}" bindtap="toggleRecommend">
+        <t-icon name="thumb-up" size="40rpx" />
+        <text>{{isRecommended ? '已推荐' : '推荐'}}</text>
+      </view>
+      <view class="action-btn {{isFavorited ? 'active' : ''}}" bindtap="toggleFavorite">
+        <t-icon name="star" size="40rpx" />
+        <text>{{isFavorited ? '已收藏' : '收藏'}}</text>
+      </view>
+      <view class="action-btn" bindtap="generatePoster">
+        <t-icon name="image" size="40rpx" />
+        <text>海报</text>
+      </view>
+      <button class="action-btn share-btn" open-type="share">
+        <t-icon name="share" size="40rpx" />
+        <text>分享</text>
+      </button>
+    </view>
+
+    <!-- 评论区 -->
+    <view class="comments-section">
+      <view class="section-title">
+        评论 ({{comments.length}})
+      </view>
       
-      <t-button
-        theme="default"
-        size="large"
-        block
-        open-type="share"
-      >
-        <t-icon name="share" slot="icon"></t-icon>
-        分享
-      </t-button>
+      <!-- 评论输入 -->
+      <view class="comment-input-area">
+        <input 
+          class="comment-input" 
+          placeholder="{{isLoggedIn ? '写下你的评论...' : '登录后发表评论'}}"
+          value="{{commentInput}}"
+          bindinput="onCommentInput"
+          disabled="{{!isLoggedIn}}"
+        />
+        <t-button 
+          theme="primary" 
+          size="small" 
+          bindtap="submitComment"
+          disabled="{{!isLoggedIn}}"
+        >
+          发送
+        </t-button>
+      </view>
+      
+      <!-- 评论列表 -->
+      <view wx:if="{{comments.length > 0}}" class="comments-list">
+        <view wx:for="{{comments}}" wx:key="id" class="comment-item">
+          <image class="comment-avatar" src="{{item.userAvatar}}" mode="aspectFill" wx:if="{{item.userAvatar}}" />
+          <view class="comment-avatar-placeholder" wx:else>
+            <t-icon name="user" size="32rpx" color="#667eea" />
+          </view>
+          <view class="comment-content">
+            <view class="comment-header">
+              <text class="comment-name">{{item.userName}}</text>
+              <text class="comment-date">{{item.date}}</text>
+            </view>
+            <text class="comment-text">{{item.content}}</text>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 无评论 -->
+      <view wx:else class="no-comments">
+        <text>暂无评论，快来抢沙发吧~</text>
+      </view>
     </view>
   </view>
+
+  <!-- 隐藏的画布用于生成海报 -->
+  <canvas canvas-id="shareCanvas" style="width: 300px; height: 450px; position: fixed; left: -9999px;"></canvas>
 
 
 </view>

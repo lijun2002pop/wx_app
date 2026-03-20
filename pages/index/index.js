@@ -6,16 +6,115 @@ Page({
     filteredItems: [],
     showEmptyState: false,
     fabExpanded: true,
-    fabScrollTimer: null
+    fabScrollTimer: null,
+    userInfo: null,
+    isRefreshing: false,
+    isLoadingMore: false,
+    hasMore: true,
+    pageSize: 10,
+    currentPage: 1,
+    scrollTop: 0,
+    showBackTop: false
   },
 
   onLoad() {
     this.loadItems()
+    this.loadUserInfo()
   },
 
   onShow() {
     // 每次页面显示时重新加载数据，确保数据最新
     this.loadItems()
+    this.loadUserInfo()
+  },
+
+  // 下拉刷新
+  onPullDownRefresh() {
+    this.setData({ isRefreshing: true })
+    
+    // 重新加载数据
+    this.loadItems()
+    this.loadUserInfo()
+    
+    // 重置分页
+    this.setData({
+      currentPage: 1,
+      hasMore: true
+    })
+    
+    setTimeout(() => {
+      this.setData({ isRefreshing: false })
+      wx.stopPullDownRefresh()
+      wx.showToast({
+        title: '刷新成功',
+        icon: 'success',
+        duration: 1000
+      })
+    }, 800)
+  },
+
+  // 上拉加载更多
+  onReachBottom() {
+    if (this.data.isLoadingMore || !this.data.hasMore) return
+    
+    this.loadMoreItems()
+  },
+
+  // 加载更多数据
+  loadMoreItems() {
+    const { currentPage, pageSize, filteredItems, searchKeyword } = this.data
+    
+    this.setData({ isLoadingMore: true })
+    
+    setTimeout(() => {
+      const app = getApp()
+      const allItems = searchKeyword ? app.searchItems(searchKeyword) : app.globalData.items
+      
+      const startIndex = currentPage * pageSize
+      const endIndex = startIndex + pageSize
+      const newItems = allItems.slice(startIndex, endIndex)
+      
+      if (newItems.length > 0) {
+        this.setData({
+          filteredItems: [...filteredItems, ...newItems],
+          currentPage: currentPage + 1,
+          hasMore: endIndex < allItems.length
+        })
+      } else {
+        this.setData({
+          hasMore: false
+        })
+      }
+      
+      this.setData({ isLoadingMore: false })
+    }, 500)
+  },
+
+  // 返回顶部
+  goToTop() {
+    wx.pageScrollTo({
+      scrollTop: 0,
+      duration: 300
+    })
+    this.setData({
+      showBackTop: false
+    })
+  },
+
+  // 加载用户信息
+  loadUserInfo() {
+    const app = getApp()
+    const userInfo = app.getUserInfo()
+    this.setData({
+      userInfo: userInfo
+    })
+  },
+
+  // 跳转到个人中心
+  goToProfile() {
+    wx.navigateTo({
+      url: '/pages/profile/profile'
+    })
   },
 
   onUnload() {
@@ -25,7 +124,14 @@ Page({
     }
   },
 
-  onPageScroll() {
+  onPageScroll(e) {
+    const scrollTop = e.scrollTop
+    
+    // 控制返回顶部按钮显示/隐藏
+    this.setData({
+      showBackTop: scrollTop > 500
+    })
+    
     // 滚动时收缩按钮
     if (this.data.fabExpanded) {
       this.setData({
@@ -53,10 +159,17 @@ Page({
   loadItems() {
     const app = getApp()
     const items = app.globalData.items
+    
+    // 初始只加载第一页数据
+    const pageSize = this.data.pageSize
+    const initialItems = items.slice(0, pageSize)
+    
     this.setData({
       items: items,
-      filteredItems: items,
-      showEmptyState: items.length === 0
+      filteredItems: initialItems,
+      showEmptyState: items.length === 0,
+      hasMore: items.length > pageSize,
+      currentPage: 1
     })
   },
 
@@ -94,11 +207,17 @@ Page({
   // 执行搜索
   searchItems(keyword) {
     const app = getApp()
-    const filteredItems = app.searchItems(keyword) || []
+    const allFilteredItems = app.searchItems(keyword) || []
+    
+    // 搜索后只显示第一页
+    const pageSize = this.data.pageSize
+    const initialItems = allFilteredItems.slice(0, pageSize)
     
     this.setData({
-      filteredItems: filteredItems,
-      showEmptyState: filteredItems.length === 0
+      filteredItems: initialItems,
+      showEmptyState: allFilteredItems.length === 0,
+      hasMore: allFilteredItems.length > pageSize,
+      currentPage: 1
     })
   },
 

@@ -1,0 +1,56 @@
+<view class="container">
+  <!-- Logo区域 -->
+  <view class="logo-section">
+    <view class="logo">
+      <t-icon name="gift" size="80rpx" color="#667eea" />
+    </view>
+    <text class="app-name">好物分享</text>
+    <text class="app-version">版本 1.0.0</text>
+  </view>
+
+  <!-- 应用介绍 -->
+  <view class="intro-section">
+    <view class="section-title">应用介绍</view>
+    <text class="intro-text">
+      好物分享是一款简洁实用的好物推荐小程序，帮助用户发现和分享生活中的美好物品。在这里，你可以浏览精选好物、发布自己的推荐、收藏喜欢的内容，与其他用户互动交流。
+    </text>
+  </view>
+
+  <!-- 功能特点 -->
+  <view class="features-section">
+    <view class="section-title">功能特点</view>
+    <view class="feature-list">
+      <view class="feature-item">
+        <t-icon name="search" size="32rpx" color="#667eea" />
+        <text>智能搜索，快速找到心仪好物</text>
+      </view>
+      <view class="feature-item">
+        <t-icon name="thumb-up" size="32rpx" color="#667eea" />
+        <text>一键推荐，分享你的心头好</text>
+      </view>
+      <view class="feature-item">
+        <t-icon name="star" size="32rpx" color="#667eea" />
+        <text>收藏功能，保存喜欢的内容</text>
+      </view>
+      <view class="feature-item">
+        <t-icon name="chat" size="32rpx" color="#667eea" />
+        <text>评论互动，交流使用心得</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 技术信息 -->
+  <view class="tech-section">
+    <view class="section-title">技术信息</view>
+    <t-cell-group>
+      <t-cell title="开发框架" note="微信小程序" arrow="{{false}}" />
+      <t-cell title="UI组件库" note="TDesign" arrow="{{false}}" />
+      <t-cell title="基础库版本" note="2.19.4+" arrow="{{false}}" />
+    </t-cell-group>
+  </view>
+
+  <!-- 版权信息 -->
+  <view class="footer">
+    <text class="copyright">© 2026 好物分享 All Rights Reserved</text>
+  </view>
+</view>

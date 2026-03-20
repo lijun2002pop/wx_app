@@ -2,6 +2,12 @@
 <view class="container">
   <!-- 顶部栏 -->
   <view class="header">
+    <view class="header-left" bindtap="goToProfile">
+      <image class="header-avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill" wx:if="{{userInfo && userInfo.avatarUrl}}" />
+      <view class="header-avatar-placeholder" wx:else>
+        <t-icon name="user" size="40rpx" color="#667eea" />
+      </view>
+    </view>
     <view class="header-content">
       <text class="header-title">好物分享</text>
       <text class="header-subtitle">发现生活中的美好</text>
@@ -117,5 +123,24 @@
         发布好物
       </t-button>
     </t-empty>
+  </view>
+
+  <!-- 加载更多提示 -->
+  <view wx:if="{{!showEmptyState && filteredItems.length > 0}}" class="load-more-section">
+    <view wx:if="{{isLoadingMore}}" class="loading-more">
+      <t-loading theme="spinner" size="32rpx" />
+      <text class="loading-text">加载中...</text>
+    </view>
+    <view wx:elif="{{!hasMore}}" class="no-more">
+      <text>已经到底啦~</text>
+    </view>
+    <view wx:else class="load-more-hint">
+      <text>上拉加载更多</text>
+    </view>
+  </view>
+
+  <!-- 返回顶部按钮 -->
+  <view wx:if="{{showBackTop}}" class="back-top-btn" bindtap="goToTop">
+    <t-icon name="chevron-up" size="40rpx" color="#667eea" />
   </view>
 </view>

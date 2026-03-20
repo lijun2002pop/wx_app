@@ -194,4 +194,7 @@
       发布中...
     </t-button>
   </view>
+
+  <!-- 隐藏的画布用于图片压缩 -->
+  <canvas canvas-id="compressCanvas" style="width: 1px; height: 1px; position: fixed; left: -9999px;"></canvas>
 </view>

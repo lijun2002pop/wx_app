@@ -1,0 +1,51 @@
+<view class="container">
+  <!-- 顶部提示 -->
+  <view class="header-tips">
+    <text class="tips-text">共收藏 {{items.length}} 个好物</text>
+  </view>
+
+  <!-- 物品列表 -->
+  <view wx:if="{{items.length > 0}}" class="items-list">
+    <view 
+      wx:for="{{items}}" 
+      wx:key="id" 
+      class="item-card"
+      bindtap="goToDetail"
+      data-id="{{item.id}}"
+    >
+      <image class="item-image" src="{{item.image}}" mode="aspectFill" />
+      <view class="item-info">
+        <text class="item-title">{{item.title}}</text>
+        <text class="item-price">{{item.price}}</text>
+        <view class="item-stats">
+          <text class="stat-text">{{item.date}}</text>
+          <view class="stat-like">
+            <t-icon name="thumb-up" size="24rpx" />
+            <text>{{item.likes || 0}}</text>
+          </view>
+        </view>
+      </view>
+      <!-- 取消收藏按钮 -->
+      <view class="remove-btn" catchtap="removeFavorite" data-id="{{item.id}}">
+        <t-icon name="close" size="32rpx" color="#999" />
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view wx:else class="empty-container">
+    <t-empty
+      description="还没有收藏好物"
+      size="large"
+    >
+      <t-button
+        theme="primary"
+        size="small"
+        bindtap="goToHome"
+        style="margin-top: 30rpx;"
+      >
+        去逛逛
+      </t-button>
+    </t-empty>
+  </view>
+</view>

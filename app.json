@@ -2,7 +2,11 @@
   "pages": [
     "pages/index/index",
     "pages/detail/detail",
-    "pages/publish/publish"
+    "pages/publish/publish",
+    "pages/profile/profile",
+    "pages/my-publish/my-publish",
+    "pages/my-favorites/my-favorites",
+    "pages/about/about"
   ],
   "window": {
     "backgroundTextStyle": "light",
