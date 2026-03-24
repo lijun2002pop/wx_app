@@ -243,3 +243,63 @@
   color: #999;
   font-size: 28rpx;
 }
+
+/* --------- 简约风格覆盖（减少阴影/渐变） --------- */
+.container {
+  background-color: #fbfbfe !important;
+}
+
+.detail-content,
+.publisher-section,
+.action-buttons,
+.comments-section {
+  box-shadow: none !important;
+  border: 2rpx solid #eef1f5 !important;
+}
+
+.detail-content,
+.publisher-section,
+.action-buttons,
+.comments-section {
+  background: #ffffff !important;
+}
+
+.detail-title,
+.section-title {
+  color: #0f172a !important;
+}
+
+.detail-description {
+  background: #ffffff !important;
+  border: 2rpx solid #eef1f5 !important;
+  padding: 22rpx !important;
+}
+
+.likes-info {
+  color: #36bfc7 !important;
+}
+
+.action-btn.active {
+  color: #36bfc7 !important;
+}
+
+.comment-input-area {
+  border-bottom: 2rpx solid #eef1f5 !important;
+}
+
+.comment-input {
+  background: #ffffff !important;
+  border: 2rpx solid #eef1f5 !important;
+}
+
+.comment-name {
+  color: #0f172a !important;
+}
+
+.comment-date {
+  color: #94a3b8 !important;
+}
+
+.comment-text {
+  color: #475569 !important;
+}

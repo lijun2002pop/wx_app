@@ -1,8 +1,11 @@
 {
-  "navigationBarTitleText": "我的发布",
+  "navigationBarTitleText": "管理记录",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#f5f5f5",
   "usingComponents": {
+    "t-loading": "tdesign-miniprogram/loading/loading",
     "t-empty": "tdesign-miniprogram/empty/empty",
-    "t-button": "tdesign-miniprogram/button/button",
-    "t-icon": "tdesign-miniprogram/icon/icon"
+    "t-icon": "tdesign-miniprogram/icon/icon",
+    "t-tag": "tdesign-miniprogram/tag/tag"
   }
 }

@@ -5,17 +5,14 @@ Page({
   data: {
     item: null,
     loading: true,
-    isRecommended: false,
     isFavorited: false,
     comments: [],
-    commentInput: '',
-    isLoggedIn: false
+    commentInput: ''
   },
 
   onLoad(options) {
     const id = parseInt(options.id)
     this.loadItemDetail(id)
-    this.checkLoginStatus()
   },
 
   onShow() {
@@ -24,23 +21,12 @@ Page({
     }
   },
 
-  // 检查登录状态
-  checkLoginStatus() {
-    const userInfo = app.getUserInfo()
-    this.setData({
-      isLoggedIn: !!userInfo
-    })
-  },
-
   loadItemDetail(id) {
     const app = getApp()
+    // 使用统一的方法获取物品（自动查找本地和网络）
     const item = app.getItemById(id)
     
     if (item) {
-      // 检查用户是否已经推荐过
-      const recommendedItems = this.getRecommendedItems()
-      const isRecommended = recommendedItems.includes(id)
-      
       // 检查收藏状态
       const isFavorited = app.isFavorited(id)
       
@@ -50,7 +36,6 @@ Page({
       this.setData({
         item: item,
         loading: false,
-        isRecommended: isRecommended,
         isFavorited: isFavorited,
         comments: comments
       })
@@ -65,85 +50,6 @@ Page({
         wx.navigateBack()
       }, 2000)
     }
-  },
-
-  // 获取已推荐的物品列表
-  getRecommendedItems() {
-    try {
-      const recommended = wx.getStorageSync('recommended_items')
-      return recommended || []
-    } catch (e) {
-      console.error('获取推荐列表失败:', e)
-      return []
-    }
-  },
-
-  // 保存推荐状态
-  saveRecommendedItems(items) {
-    try {
-      wx.setStorageSync('recommended_items', items)
-    } catch (e) {
-      console.error('保存推荐列表失败:', e)
-    }
-  },
-
-  // 切换推荐状态
-  toggleRecommend() {
-    const { item, isRecommended } = this.data
-    const app = getApp()
-    const items = app.globalData.items
-    
-    // 找到物品索引
-    const itemIndex = items.findIndex(i => i.id === item.id)
-    if (itemIndex === -1) {
-      wx.showToast({
-        title: '物品不存在',
-        icon: 'none',
-        duration: 2000
-      })
-      return
-    }
-    
-    // 获取推荐列表
-    let recommendedItems = this.getRecommendedItems()
-    
-    if (isRecommended) {
-      // 取消推荐
-      items[itemIndex].recommend = Math.max(0, (items[itemIndex].recommend || 0) - 1)
-      recommendedItems = recommendedItems.filter(id => id !== item.id)
-      
-      wx.showToast({
-        title: '已取消推荐',
-        icon: 'success',
-        duration: 1500
-      })
-    } else {
-      // 添加推荐
-      items[itemIndex].recommend = (items[itemIndex].recommend || 0) + 1
-      recommendedItems.push(item.id)
-      
-      wx.showToast({
-        title: '推荐成功',
-        icon: 'success',
-        duration: 1500
-      })
-    }
-    
-    // 保存推荐列表
-    this.saveRecommendedItems(recommendedItems)
-    
-    // 更新本地存储
-    try {
-      wx.setStorageSync('good_items', items)
-    } catch (e) {
-      console.error('保存物品数据失败:', e)
-    }
-    
-    // 更新页面数据
-    this.setData({
-      'item.recommend': items[itemIndex].recommend,
-      isRecommended: !isRecommended
-    })
   },
 
   // 打开购买链接
@@ -190,21 +96,6 @@ Page({
 
   // 切换收藏状态
   toggleFavorite() {
-    if (!this.data.isLoggedIn) {
-      wx.showModal({
-        title: '提示',
-        content: '收藏功能需要先登录，是否前往登录？',
-        success: (res) => {
-          if (res.confirm) {
-            wx.navigateTo({
-              url: '/pages/profile/profile'
-            })
-          }
-        }
-      })
-      return
-    }
-
     const { item, isFavorited } = this.data
     
     if (isFavorited) {
@@ -259,21 +150,6 @@ Page({
 
   // 提交评论
   submitComment() {
-    if (!this.data.isLoggedIn) {
-      wx.showModal({
-        title: '提示',
-        content: '评论功能需要先登录，是否前往登录？',
-        success: (res) => {
-          if (res.confirm) {
-            wx.navigateTo({
-              url: '/pages/profile/profile'
-            })
-          }
-        }
-      })
-      return
-    }
-
     const { commentInput, item, comments } = this.data
     
     if (!commentInput.trim()) {
@@ -284,13 +160,9 @@ Page({
       return
     }
 
-    const userInfo = app.getUserInfo()
     const newComment = {
       id: Date.now(),
       content: commentInput.trim(),
-      userId: userInfo.userId,
-      userName: userInfo.nickName,
-      userAvatar: userInfo.avatarUrl,
       date: this.formatDate(new Date())
     }
 
@@ -318,76 +190,15 @@ Page({
     return `${year}-${month}-${day} ${hour}:${minute}`
   },
 
-  // ========== 生成海报分享 ==========
-  
-  // 生成分享海报
-  generatePoster() {
+  // 预览图片
+  previewImage(e) {
     const { item } = this.data
+    const images = item.images || [item.image]
+    const current = images[e.detail.index] || images[0]
     
-    wx.showLoading({
-      title: '生成海报中...'
-    })
-
-    // 创建画布上下文
-    const ctx = wx.createCanvasContext('shareCanvas')
-    
-    // 画布背景
-    ctx.fillStyle = '#ffffff'
-    ctx.fillRect(0, 0, 300, 450)
-    
-    // 绘制商品图片
-    wx.getImageInfo({
-      src: item.image,
-      success: (res) => {
-        ctx.drawImage(res.path, 20, 20, 260, 200)
-        
-        // 绘制标题
-        ctx.fillStyle = '#333333'
-        ctx.font = 'bold 18px sans-serif'
-        ctx.fillText(item.title, 20, 250)
-        
-        // 绘制价格
-        ctx.fillStyle = '#ff4757'
-        ctx.font = 'bold 20px sans-serif'
-        ctx.fillText(item.price, 20, 280)
-        
-        // 绘制描述（最多两行）
-        ctx.fillStyle = '#666666'
-        ctx.font = '14px sans-serif'
-        const desc = item.description.substring(0, 50) + '...'
-        ctx.fillText(desc, 20, 310)
-        
-        // 绘制底部提示
-        ctx.fillStyle = '#999999'
-        ctx.font = '12px sans-serif'
-        ctx.fillText('扫码查看详情', 20, 400)
-        
-        ctx.draw(false, () => {
-          wx.canvasToTempFilePath({
-            canvasId: 'shareCanvas',
-            success: (res) => {
-              wx.hideLoading()
-              wx.previewImage({
-                urls: [res.tempFilePath]
-              })
-            },
-            fail: () => {
-              wx.hideLoading()
-              wx.showToast({
-                title: '生成海报失败',
-                icon: 'none'
-              })
-            }
-          })
-        })
-      },
-      fail: () => {
-        wx.hideLoading()
-        wx.showToast({
-          title: '生成海报失败',
-          icon: 'none'
-        })
-      }
+    wx.previewImage({
+      current: current,
+      urls: images
     })
   }
 })

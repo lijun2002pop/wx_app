@@ -99,3 +99,42 @@
   font-size: 24rpx;
   color: #999;
 }
+
+/* --------- 简约风格覆盖（减少渐变/阴影） --------- */
+.logo-section {
+  background: #ffffff !important;
+  border: 2rpx solid #eef1f5 !important;
+}
+
+.logo {
+  box-shadow: none !important;
+  border: 2rpx solid #eef1f5 !important;
+  background: #ffffff !important;
+}
+
+.app-name {
+  color: #0f172a !important;
+}
+
+.app-version {
+  color: #94a3b8 !important;
+}
+
+.intro-section,
+.features-section {
+  box-shadow: none !important;
+  border: 2rpx solid #eef1f5 !important;
+  background: #ffffff !important;
+}
+
+.section-title {
+  color: #0f172a !important;
+}
+
+.tech-section {
+  border: 2rpx solid #eef1f5 !important;
+}
+
+.footer {
+  background: transparent !important;
+}

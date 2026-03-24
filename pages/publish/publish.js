@@ -1,4 +1,6 @@
 // pages/publish/publish.js
+const app = getApp()
+
 Page({
   data: {
     formData: {
@@ -7,12 +9,12 @@ Page({
       price: '',
       link: '',
       tags: [],
-      images: []
+      images: [],
+      scope: 'local'  // local 或 remote
     },
-    maxImages: 4,
+    maxImages: 6,
     maxTags: 5,
     tagInput: '',
-    showCategoryPicker: false,
     submitting: false,
     pageLoaded: false,
     activeField: null
@@ -25,12 +27,69 @@ Page({
         pageLoaded: true
       })
     }, 100)
+    
+    // 恢复缓存的表单数据
+    this.loadFormData()
+  },
+
+  // 加载缓存的表单数据
+  loadFormData() {
+    try {
+      const cached = wx.getStorageSync('draft_form_data')
+      if (cached) {
+        console.log('恢复缓存数据:', cached)
+        this.setData({
+          formData: Object.assign({}, this.data.formData, cached)
+        })
+      }
+    } catch (e) {
+      console.error('读取缓存失败:', e)
+    }
+  },
+
+  // 保存表单数据到缓存
+  saveFormData() {
+    try {
+      const { title, description, price, link, tags, images } = this.data.formData
+      wx.setStorageSync('draft_form_data', {
+        title,
+        description,
+        price,
+        link,
+        tags,
+        images
+      })
+      console.log('表单数据已缓存')
+    } catch (e) {
+      console.error('保存缓存失败:', e)
+    }
   },
 
   onShow() {
     // 页面显示时重置活动字段
     this.setData({
       activeField: null
+    })
+  },
+
+  // 返回上一页
+  goBack() {
+    wx.navigateBack({
+      delta: 1,
+      fail: () => {
+        // 如果没有上一页，跳转到首页
+        wx.switchTab({
+          url: '/pages/index/index'
+        })
+      }
+    })
+  },
+
+  // 切换发布范围
+  onScopeChange(e) {
+    const scope = e.currentTarget.dataset.scope
+    this.setData({
+      'formData.scope': scope
     })
   },
 
@@ -64,6 +123,9 @@ Page({
     this.setData({
       [`formData.${field}`]: value
     })
+    
+    // 自动保存缓存
+    this.saveFormData()
   },
 
   // 输入框获得焦点
@@ -115,6 +177,14 @@ Page({
     this.clearActiveField()
   },
 
+  // 标签输入框失去焦点时添加标签
+  onTagInputBlur() {
+    const { tagInput } = this.data
+    if (tagInput && tagInput.trim()) {
+      this.addTag()
+    }
+  },
+
   // 添加标签
   addTag() {
     const { tagInput } = this.data
@@ -148,9 +218,12 @@ Page({
     }
     
     this.setData({
-      'formData.tags': [...tags, tagInput.trim()],
+      'formData.tags': tags.concat([tagInput.trim()]),
       tagInput: ''
     })
+    
+    // 保存缓存
+    this.saveFormData()
   },
 
   // 删除标签
@@ -163,6 +236,9 @@ Page({
     this.setData({
       'formData.tags': tags
     })
+    
+    // 保存缓存
+    this.saveFormData()
   },
 
   // 显示分类选择器
@@ -198,8 +274,10 @@ Page({
 
   // 选择图片
   chooseImage() {
-    const { images, maxImages } = this.data.formData
+    const images = this.data.formData.images
+    const maxImages = this.data.maxImages
     const remaining = maxImages - images.length
+    
     
     if (remaining <= 0) {
       wx.showToast({
@@ -215,73 +293,25 @@ Page({
       mediaType: ['image'],
       sourceType: ['album', 'camera'],
       success: (res) => {
-        wx.showLoading({
-          title: '图片处理中...'
+        // 直接使用原图，不压缩
+        const tempFiles = res.tempFiles.slice(0, remaining)
+        const newImages = tempFiles.map(f => f.tempFilePath)
+        
+        this.setData({
+          'formData.images': images.concat(newImages)
         })
         
-        const tempFiles = res.tempFiles
-        const compressTasks = tempFiles.map(file => this.compressImage(file.tempFilePath))
         
-        Promise.all(compressTasks).then(compressedPaths => {
-          this.setData({
-            'formData.images': [...images, ...compressedPaths]
-          })
-          wx.hideLoading()
-        }).catch(() => {
-          // 压缩失败使用原图
-          this.setData({
-            'formData.images': [...images, ...tempFiles.map(f => f.tempFilePath)]
-          })
-          wx.hideLoading()
+        // 保存缓存
+        this.saveFormData()
+      },
+      fail: (err) => {
+        console.error('选择图片失败:', err)
+        wx.showToast({
+          title: '选择失败',
+          icon: 'none'
         })
       }
-    })
-  },
-
-  // 压缩图片
-  compressImage(src) {
-    return new Promise((resolve, reject) => {
-      // 先获取图片信息
-      wx.getImageInfo({
-        src: src,
-        success: (imgInfo) => {
-          const maxWidth = 1080 // 最大宽度
-          const maxHeight = 1080 // 最大高度
-          let targetWidth = imgInfo.width
-          let targetHeight = imgInfo.height
-          
-          // 计算压缩后的尺寸
-          if (targetWidth > maxWidth || targetHeight > maxHeight) {
-            const ratio = Math.min(maxWidth / targetWidth, maxHeight / targetHeight)
-            targetWidth = Math.floor(targetWidth * ratio)
-            targetHeight = Math.floor(targetHeight * ratio)
-          }
-          
-          // 使用 canvas 压缩图片
-          const ctx = wx.createCanvasContext('compressCanvas')
-          ctx.drawImage(src, 0, 0, targetWidth, targetHeight)
-          ctx.draw(false, () => {
-            wx.canvasToTempFilePath({
-              canvasId: 'compressCanvas',
-              width: targetWidth,
-              height: targetHeight,
-              destWidth: targetWidth,
-              destHeight: targetHeight,
-              fileType: 'jpg',
-              quality: 0.8, // 压缩质量 0.8
-              success: (res) => {
-                resolve(res.tempFilePath)
-              },
-              fail: () => {
-                reject()
-              }
-            })
-          })
-        },
-        fail: () => {
-          reject()
-        }
-      })
     })
   },
 
@@ -306,10 +336,13 @@ Page({
     this.setData({
       'formData.images': images
     })
+    
+    // 保存缓存
+    this.saveFormData()
   },
 
   // 提交表单
-  submitForm() {
+  async submitForm() {
     const formData = this.data.formData
     
     // 验证表单
@@ -317,50 +350,50 @@ Page({
       return
     }
 
-    // 检查是否登录
-    const app = getApp()
-    const userInfo = app.getUserInfo()
-    if (!userInfo) {
-      wx.showModal({
-        title: '提示',
-        content: '发布内容需要先登录，是否前往登录？',
-        success: (res) => {
-          if (res.confirm) {
-            wx.navigateTo({
-              url: '/pages/profile/profile'
-            })
-          }
-        }
-      })
-      return
-    }
-    
     this.setData({
       submitting: true
     })
     
-    // 模拟提交过程
-    setTimeout(() => {
-      // 使用第一张图片作为主图，如果没有图片则使用默认图片
-      const defaultImage = 'https://img.freepik.com/free-photo/blank-white-paper-texture-background_23-2148204180.jpg'
-      const itemData = {
-        ...formData,
-        image: formData.images.length > 0 ? formData.images[0] : defaultImage,
-        imageList: formData.images.length > 0 ? formData.images : [defaultImage],
-        category: formData.tags.length > 0 ? formData.tags[0] : '其他',
-        tags: formData.tags.length > 0 ? formData.tags : ['其他'],
-        userId: userInfo.userId,
-        userName: userInfo.nickName,
-        userAvatar: userInfo.avatarUrl
-      }
-      const newItem = app.addItem(itemData)
+    // 使用第一张图片作为主图
+    const defaultImage = '/images/empty.png'
+    const now = new Date()
+    const itemData = {
+      // 基础信息
+      id: Date.now(),
+      title: formData.title,
+      description: formData.description,
+      price: formData.price,
+      link: formData.link,
+      // 图片
+      image: formData.images.length > 0 ? formData.images[0] : defaultImage,
+      images: formData.images.length > 0 ? formData.images : [defaultImage],
+      // 分类标签
+      category: formData.tags.length > 0 ? formData.tags[0] : '其他',
+      tags: formData.tags.length > 0 ? formData.tags : ['其他'],
+      // 时间
+      date: now.toISOString().split('T')[0],
+      // 来源标记
+      source: 'local'
+    }
+    
+    try {
+      // 仅保存到本地
+      const localItems = wx.getStorageSync('local_items') || []
+      localItems.unshift(itemData)
+      wx.setStorageSync('local_items', localItems)
+      
+      // 更新全局数据
+      app.globalData.items = localItems
       
       // 显示成功提示
       wx.showToast({
-        title: '发布成功',
+        title: '保存成功',
         icon: 'success',
         duration: 1500
       })
+      
+      // 清除缓存
+      wx.removeStorageSync('draft_form_data')
       
       // 延迟返回首页
       setTimeout(() => {
@@ -377,38 +410,27 @@ Page({
         
         wx.navigateBack()
       }, 1500)
-    }, 1000)
+    } catch (e) {
+      console.error('发布失败:', e)
+      wx.showToast({
+        title: '发布失败，请重试',
+        icon: 'none'
+      })
+      this.setData({ submitting: false })
+    }
   },
 
   // 验证表单
   validateForm(formData) {
     if (!formData.title.trim()) {
       wx.showToast({
-        title: '请输入物品名称',
+        title: '请输入标题',
         icon: 'none',
         duration: 2000
       })
       return false
     }
-    
-    if (!formData.description.trim()) {
-      wx.showToast({
-        title: '请输入物品描述',
-        icon: 'none',
-        duration: 2000
-      })
-      return false
-    }
-    
-    if (!formData.price.trim()) {
-      wx.showToast({
-        title: '请输入价格',
-        icon: 'none',
-        duration: 2000
-      })
-      return false
-    }
-    
+
     return true
   },
 
@@ -421,10 +443,14 @@ Page({
         price: '',
         link: '',
         tags: [],
-        images: []
+        images: [],
+        scope: this.data.formData.scope
       },
       tagInput: ''
     })
+    
+    // 清除缓存
+    wx.removeStorageSync('draft_form_data')
   },
 
   // 返回首页

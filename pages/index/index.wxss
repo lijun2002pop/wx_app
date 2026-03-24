@@ -229,20 +229,20 @@
   color: #999;
 }
 
-.item-recommend {
+.item-actions {
   display: flex;
   align-items: center;
-  gap: 6rpx;
+  gap: 16rpx;
 }
 
-.recommend-icon {
-  color: #ff4757;
+.action-btn {
+  padding: 8rpx;
+  border-radius: 50%;
+  transition: background 0.3s;
 }
 
-.recommend-count {
-  font-size: 22rpx;
-  color: #ff4757;
-  font-weight: 500;
+.action-btn:active {
+  background: rgba(0,0,0,0.05);
 }
 
 .empty-container {
@@ -299,4 +299,125 @@
 
 .back-top-btn:active {
   background: #f5f5f5;
+}
+
+/* 发布按钮 */
+.publish-fab {
+  position: fixed;
+  right: 30rpx;
+  bottom: 240rpx;
+  width: 100rpx;
+  height: 100rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 24rpx rgba(102, 126, 234, 0.4);
+  z-index: 1000;
+}
+
+.publish-fab:active {
+  transform: scale(0.95);
+}
+
+/* --------- 简约风格覆盖（减少渐变/阴影） --------- */
+.container {
+  background: #fbfbfe !important;
+  /* 兼容刘海屏：避免内容被固定顶部区域/安全区遮挡 */
+  padding-top: calc(280rpx + env(safe-area-inset-top)) !important;
+  padding-top: calc(280rpx + constant(safe-area-inset-top)) !important;
+}
+
+.header {
+  /* 慵懒风柔和配色：粉紫 + 浅蓝，弱渐变更耐看 */
+  background: linear-gradient(135deg, rgba(255, 210, 235, 0.55) 0%, rgba(178, 236, 255, 0.45) 100%), #ffffff !important;
+  box-shadow: 0 8rpx 32rpx rgba(17, 24, 39, 0.06) !important;
+  border-bottom: 2rpx solid rgba(238, 241, 245, 0.9) !important;
+  /* 兼容刘海屏：让固定 header 内容落在安全区内 */
+  padding-top: calc(40rpx + env(safe-area-inset-top)) !important;
+  padding-top: calc(40rpx + constant(safe-area-inset-top)) !important;
+}
+
+.header::before,
+.header::after {
+  opacity: 0.25 !important;
+}
+
+.header-title {
+  color: #0f172a !important;
+  letter-spacing: 0 !important;
+}
+
+.header-subtitle {
+  color: rgba(15, 23, 42, 0.65) !important;
+}
+
+.header-avatar,
+.header-avatar-placeholder {
+  border: 2rpx solid rgba(255, 255, 255, 0.75) !important;
+}
+
+.search-section {
+  background: rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 10rpx 30rpx rgba(17, 24, 39, 0.06) !important;
+  border-bottom: 2rpx solid rgba(238, 241, 245, 0.9) !important;
+  /* 兼容刘海屏：搜索栏随安全区下移 */
+  top: calc(140rpx + env(safe-area-inset-top)) !important;
+  top: calc(140rpx + constant(safe-area-inset-top)) !important;
+}
+
+.publish-btn {
+  background: linear-gradient(135deg, rgba(124, 92, 255, 0.95) 0%, rgba(79, 209, 197, 0.95) 100%) !important;
+  border: none !important;
+  color: #ffffff !important;
+  box-shadow: 0 10rpx 28rpx rgba(124, 92, 255, 0.18) !important;
+}
+
+.grid-item {
+  background: #ffffff !important;
+  border: 2rpx solid rgba(238, 241, 245, 0.95) !important;
+  box-shadow: 0 6rpx 20rpx rgba(17, 24, 39, 0.04) !important;
+  border-radius: 20rpx !important;
+}
+
+.grid-item:active {
+  transform: translateY(1rpx) !important;
+}
+
+.image-overlay {
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.22), transparent) !important;
+}
+
+.image-price {
+  background: rgba(0, 0, 0, 0.35) !important;
+  color: #ffffff !important;
+  text-shadow: none !important;
+  padding: 6rpx 12rpx !important;
+  border-radius: 999rpx !important;
+  font-size: 28rpx !important;
+}
+
+.item-title {
+  color: #0f172a !important;
+}
+
+.item-description {
+  color: #475569 !important;
+}
+
+.item-date {
+  color: #94a3b8 !important;
+}
+
+.recommend-icon,
+.recommend-count {
+  /* 慵懒风：用薄荷蓝替代纯蓝，更软一些 */
+  color: #36bfc7 !important;
+}
+
+.back-top-btn {
+  background: rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 10rpx 28rpx rgba(17, 24, 39, 0.06) !important;
+  border: 2rpx solid rgba(238, 241, 245, 0.95) !important;
 }

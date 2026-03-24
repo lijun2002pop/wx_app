@@ -1,112 +1,91 @@
 <!--pages/publish/publish.wxml-->
 <view class="container {{pageLoaded ? 'page-loaded' : ''}}">
 
+  <!-- 顶部栏 -->
+  <view class="header">
+    <view class="header-left" bindtap="goBack">
+      <t-icon name="chevron-left" size="48rpx" color="#667eea" />
+    </view>
+    <view class="header-content">
+      <text class="header-title">记录好货</text>
+      <text class="header-subtitle">记录你的宝藏好物</text>
+    </view>
+  </view>
+
   <!-- 表单 -->
   <view class="form-card">
-    <view class="form-card-title">物品信息</view>
-    
-    <view class="form-card-content">
-      <!-- 物品名称 -->
-      <view class="form-item {{activeField === 'title' ? 'active' : ''}}">
-        <view class="form-label">
-          物品名称
-          <text class="hint-text">建议使用简洁明了的名称</text>
-        </view>
-        <t-input
+    <!-- 标题（必填） -->
+    <view class="form-item form-item-required {{activeField === 'title' ? 'active' : ''}}">
+      <view class="form-input-row">
+        <t-icon name="edit-1" size="36rpx" color="#667eea" />
+        <input 
+          class="title-input"
           value="{{formData.title}}"
-          placeholder="请输入物品名称"
+          placeholder="输入标题，让更多人看到"
           data-field="title"
-          bind:change="onInputChange"
-          bind:focus="onInputFocus"
-          bind:blur="onInputBlur"
-          borderless
+          bindinput="onInputChange"
+          bindfocus="onInputFocus"
+          bindblur="onInputBlur"
         />
       </view>
+    </view>
 
-      <!-- 物品描述 -->
-      <view class="form-item {{activeField === 'description' ? 'active' : ''}}">
-        <view class="form-label">物品描述</view>
-        <t-textarea
+    <!-- 描述 -->
+    <view class="form-item form-item-required {{activeField === 'description' ? 'active' : ''}}">
+      <view class="form-input-row form-input-row-top">
+        <t-icon name="article" size="36rpx" color="#36bfc7" />
+        <textarea
+          class="desc-textarea"
           value="{{formData.description}}"
-          placeholder="请详细描述物品来源、特点、使用感受等"
+          placeholder="分享使用体验、推荐理由..."
           data-field="description"
-          bind:change="onInputChange"
-          bind:focus="onTextareaFocus"
-          bind:blur="onTextareaBlur"
+          bindinput="onInputChange"
+          bindfocus="onTextareaFocus"
+          bindblur="onTextareaBlur"
           maxlength="200"
-          autosize
-          borderless
-          cursor-spacing="20"
-          show-confirm-bar="{{false}}"
-          adjust-position="{{true}}"
         />
-        <view class="char-count">
-          {{formData.description.length}}/200
-        </view>
       </view>
+      <view class="char-count">{{formData.description.length}}/200</view>
+    </view>
 
-      <!-- 价格 -->
-      <view class="form-item {{activeField === 'price' ? 'active' : ''}}">
-        <view class="form-label">
-          价格
-          <text class="hint-text">请输入物品的价格或价格范围</text>
-        </view>
-        <t-input
+    <!-- 价格 -->
+    <view class="form-item {{activeField === 'price' ? 'active' : ''}}">
+      <view class="form-input-row">
+        <t-icon name="money" size="36rpx" color="#f5a623" />
+        <input 
+          class="price-input"
           value="{{formData.price}}"
-          placeholder="例如：299"
+          placeholder="请输入价格"
           data-field="price"
-          bind:change="onInputChange"
-          bind:focus="onInputFocus"
-          bind:blur="onInputBlur"
-          borderless
+          bindinput="onInputChange"
+          bindfocus="onInputFocus"
+          bindblur="onInputBlur"
+          type="digit"
         />
       </view>
+    </view>
 
-      <!-- 购买链接 -->
-      <view class="form-item {{activeField === 'link' ? 'active' : ''}}">
-        <view class="form-label">
-          购买链接
-          <text class="hint-text">可选，填写商品购买地址</text>
-        </view>
-        <t-input
+    <!-- 链接 -->
+    <view class="form-item {{activeField === 'link' ? 'active' : ''}}">
+      <view class="form-input-row">
+        <t-icon name="link" size="36rpx" color="#4facfe" />
+        <input 
+          class="link-input"
           value="{{formData.link}}"
-          placeholder="例如：https://example.com/product"
+          placeholder="请输入购买链接"
           data-field="link"
-          bind:change="onInputChange"
-          bind:focus="onInputFocus"
-          bind:blur="onInputBlur"
-          borderless
+          bindinput="onInputChange"
+          bindfocus="onInputFocus"
+          bindblur="onInputBlur"
         />
       </view>
+    </view>
 
-      <!-- 标签 -->
-      <view class="form-item {{activeField === 'tags' ? 'active' : ''}}">
-        <view class="form-label">
-          标签
-          <text class="hint-text">可选，最多{{maxTags}}个</text>
-        </view>
-        <view class="tag-input-container">
-          <t-input
-            value="{{tagInput}}"
-            placeholder="输入标签后点击添加"
-            bind:change="onTagInputChange"
-            bind:focus="onTagFocus"
-            bind:blur="onTagBlur"
-            clearable
-            borderless
-          />
-          <t-button
-            theme="primary"
-            size="small"
-            bindtap="addTag"
-            style="width: 120rpx; padding: 0 16rpx;"
-          >
-            添加
-          </t-button>
-        </view>
-        
-        <!-- 已添加的标签列表 -->
-        <view wx:if="{{formData.tags.length > 0}}" class="tags-list">
+    <!-- 标签 -->
+    <view class="form-item">
+      <view class="form-input-row ">
+        <t-icon name="tag" size="36rpx" color="#ff6b6b" />
+        <view class="tags-wrap">
           <view 
             wx:for="{{formData.tags}}" 
             wx:key="index" 
@@ -114,21 +93,28 @@
           >
             <text>{{item}}</text>
             <view class="tag-delete" data-index="{{index}}" catchtap="deleteTag">
-              <t-icon name="close" size="24rpx" color="#fff"></t-icon>
+              <t-icon name="close" size="20rpx" color="#fff" />
             </view>
           </view>
+          <input 
+            wx:if="{{formData.tags.length < maxTags}}"
+            class="tag-input"
+            value="{{tagInput}}"
+            placeholder="添加标签"
+            bindinput="onTagInputChange"
+            bindconfirm="addTag"
+            bindblur="onTagInputBlur"
+            confirm-type="done"
+          />
         </view>
-        <view class="tag-count">{{formData.tags.length}}/{{maxTags}}</view>
       </view>
+    </view>
 
-      <!-- 图片上传 -->
-      <view class="form-item">
-        <view class="form-label">
-          物品图片
-          <text class="hint-text">可选，最多{{maxImages}}张</text>
-        </view>
+    <!-- 图片上传 -->
+    <view class="form-item image-section">
+      <view class="form-input-row form-input-row-top">
+        <t-icon name="image" size="36rpx" color="#7ed321" />
         <view class="image-upload-container">
-          <!-- 已上传的图片 -->
           <view 
             wx:for="{{formData.images}}" 
             wx:key="index" 
@@ -142,21 +128,17 @@
               bindtap="previewImage"
             />
             <view class="image-delete" data-index="{{index}}" catchtap="deleteImage">
-              <t-icon name="close" size="24rpx" color="#fff"></t-icon>
+              <t-icon name="close" size="20rpx" color="#fff" />
             </view>
           </view>
-          
-          <!-- 上传按钮 -->
           <view 
             wx:if="{{formData.images.length < maxImages}}" 
             class="image-upload-btn"
             bindtap="chooseImage"
           >
-            <t-icon name="add" size="48rpx" color="#4facfe"></t-icon>
-            <text class="upload-text">上传图片</text>
+            <t-icon name="camera" size="40rpx" color="#ccc" />
           </view>
         </view>
-        <view class="image-count">{{formData.images.length}}/{{maxImages}}</view>
       </view>
     </view>
   </view>
@@ -181,7 +163,7 @@
       loading="{{submitting}}"
       wx:if="{{!submitting}}"
     >
-      发布好物
+      保存记录
     </t-button>
     
     <t-button
@@ -191,10 +173,7 @@
       loading="{{submitting}}"
       wx:if="{{submitting}}"
     >
-      发布中...
+      保存中...
     </t-button>
   </view>
-
-  <!-- 隐藏的画布用于图片压缩 -->
-  <canvas canvas-id="compressCanvas" style="width: 1px; height: 1px; position: fixed; left: -9999px;"></canvas>
 </view>

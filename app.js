@@ -69,6 +69,11 @@ App({
   },
 
   globalData: {
+    // 远端数据（所有人可见）
+    remoteItems: [],
+    // 本地数据（仅自己可见）
+    localItems: [],
+    // 合并后的数据（用于显示）
     items: [],
     userInfo: null,
     favorites: [],
@@ -99,14 +104,19 @@ App({
       if (cachedItems && cachedItems.length > 0) {
         this.globalData.items = cachedItems
       } else {
-        const savedItems = wx.getStorageSync('good_items')
+        // 优先从 local_items 读取（发布页保存的位置）
+        let savedItems = wx.getStorageSync('local_items')
+        // 如果没有，尝试从 good_items 读取（兼容旧数据）
+        if (!savedItems || savedItems.length === 0) {
+          savedItems = wx.getStorageSync('good_items')
+        }
         if (savedItems && savedItems.length > 0) {
           this.globalData.items = savedItems
           // 同步到缓存
           CacheManager.set('items', savedItems, 300000) // 5分钟缓存
         } else {
           this.globalData.items = initialItems
-          wx.setStorageSync('good_items', initialItems)
+          wx.setStorageSync('local_items', initialItems)
           CacheManager.set('items', initialItems, 300000)
         }
       }
@@ -180,17 +190,17 @@ App({
     return `${year}-${month}-${day}`
   },
 
-  // 搜索物品
+  // 搜索物品（仅搜索本地）
   searchItems(keyword) {
     keyword = keyword || ''
-    const items = this.globalData.items || []
+    const allItems = this.getAllItems()
     
     if (!keyword.trim()) {
-      return items
+      return allItems
     }
     
     const lowerKeyword = keyword.toLowerCase()
-    return items.filter(item => {
+    return allItems.filter(item => {
       const titleMatch = item.title && item.title.toLowerCase().includes(lowerKeyword)
       const descMatch = item.description && item.description.toLowerCase().includes(lowerKeyword)
       const categoryMatch = item.category && item.category.toLowerCase().includes(lowerKeyword)
@@ -200,9 +210,16 @@ App({
     })
   },
 
-  // 根据ID获取物品详情
+  // 根据ID获取物品详情（仅本地数据）
   getItemById(id) {
-    return this.globalData.items.find(item => item.id === id)
+    // 从本地数据查找
+    let item = this.globalData.items.find(item => item.id === id)
+    return item
+  },
+
+  // 获取所有物品（仅本地，用于搜索）
+  getAllItems() {
+    return this.globalData.items || []
   },
 
   // ========== 用户相关方法 ==========

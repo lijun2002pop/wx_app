@@ -1,0 +1,182 @@
+<!--pages/edit/edit.wxml-->
+<view class="container {{pageLoaded ? 'page-loaded' : ''}}">
+
+  <!-- 顶部栏 -->
+  <view class="header">
+    <view class="header-left" bindtap="goBack">
+      <t-icon name="chevron-left" size="48rpx" color="#667eea" />
+    </view>
+    <view class="header-content">
+      <text class="header-title">编辑记录</text>
+      <text class="header-subtitle">修改你的心仪好物</text>
+    </view>
+  </view>
+
+  <!-- 表单 -->
+  <view class="form-card">
+    <!-- 标题（必填） -->
+    <view class="form-item form-item-required {{activeField === 'title' ? 'active' : ''}}">
+      <view class="form-input-row">
+        <t-icon name="edit-1" size="36rpx" color="#667eea" />
+        <input 
+          class="title-input"
+          value="{{formData.title}}"
+          placeholder="输入标题"
+          data-field="title"
+          bindinput="onInputChange"
+          bindfocus="onInputFocus"
+          bindblur="onInputBlur"
+        />
+      </view>
+    </view>
+
+    <!-- 描述 -->
+    <view class="form-item {{activeField === 'description' ? 'active' : ''}}">
+      <view class="form-input-row form-input-row-top">
+        <t-icon name="article" size="36rpx" color="#36bfc7" />
+        <textarea
+          class="desc-textarea"
+          value="{{formData.description}}"
+          placeholder="添加描述..."
+          data-field="description"
+          bindinput="onInputChange"
+          bindfocus="onTextareaFocus"
+          bindblur="onTextareaBlur"
+          maxlength="200"
+        />
+      </view>
+      <view class="char-count">{{formData.description.length}}/200</view>
+    </view>
+
+    <!-- 价格 -->
+    <view class="form-item {{activeField === 'price' ? 'active' : ''}}">
+      <view class="form-input-row">
+        <t-icon name="money" size="36rpx" color="#f5a623" />
+        <input 
+          class="price-input"
+          value="{{formData.price}}"
+          placeholder="价格"
+          data-field="price"
+          bindinput="onInputChange"
+          bindfocus="onInputFocus"
+          bindblur="onInputBlur"
+          type="digit"
+        />
+      </view>
+    </view>
+
+    <!-- 链接 -->
+    <view class="form-item {{activeField === 'link' ? 'active' : ''}}">
+      <view class="form-input-row">
+        <t-icon name="link" size="36rpx" color="#4facfe" />
+        <input 
+          class="link-input"
+          value="{{formData.link}}"
+          placeholder="购买链接"
+          data-field="link"
+          bindinput="onInputChange"
+          bindfocus="onInputFocus"
+          bindblur="onInputBlur"
+        />
+      </view>
+    </view>
+
+    <!-- 标签 -->
+    <view class="form-item">
+      <view class="form-input-row form-input-row-top">
+        <t-icon name="tag" size="36rpx" color="#ff6b6b" />
+        <view class="tags-wrap">
+          <view 
+            wx:for="{{formData.tags}}" 
+            wx:key="index" 
+            class="tag-item"
+          >
+            <text>{{item}}</text>
+            <view class="tag-delete" data-index="{{index}}" catchtap="deleteTag">
+              <t-icon name="close" size="20rpx" color="#fff" />
+            </view>
+          </view>
+          <input 
+            wx:if="{{formData.tags.length < maxTags}}"
+            class="tag-input"
+            value="{{tagInput}}"
+            placeholder="添加标签"
+            bindinput="onTagInputChange"
+            bindconfirm="addTag"
+            bindblur="onTagInputBlur"
+            confirm-type="done"
+          />
+        </view>
+      </view>
+    </view>
+
+    <!-- 图片上传 -->
+    <view class="form-item image-section">
+      <view class="form-input-row form-input-row-top">
+        <t-icon name="image" size="36rpx" color="#7ed321" />
+        <view class="image-upload-container">
+          <view 
+            wx:for="{{formData.images}}" 
+            wx:key="index" 
+            class="image-item"
+          >
+            <image 
+              src="{{item}}" 
+              class="uploaded-image"
+              mode="aspectFill"
+              data-src="{{item}}"
+              bindtap="previewImage"
+            />
+            <view class="image-delete" data-index="{{index}}" catchtap="deleteImage">
+              <t-icon name="close" size="20rpx" color="#fff" />
+            </view>
+          </view>
+          <view 
+            wx:if="{{formData.images.length < maxImages}}" 
+            class="image-upload-btn"
+            bindtap="chooseImage"
+          >
+            <t-icon name="camera" size="40rpx" color="#ccc" />
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="button-container">
+    <t-button
+      theme="default"
+      size="large"
+      block
+      bindtap="goBack"
+      wx:if="{{!submitting}}"
+    >
+      取消
+    </t-button>
+    
+    <t-button
+      theme="primary"
+      size="large"
+      block
+      bindtap="submitForm"
+      loading="{{submitting}}"
+      wx:if="{{!submitting}}"
+    >
+      保存修改
+    </t-button>
+    
+    <t-button
+      theme="primary"
+      size="large"
+      block
+      loading="{{submitting}}"
+      wx:if="{{submitting}}"
+    >
+      保存中...
+    </t-button>
+  </view>
+
+  <!-- 隐藏的画布用于图片压缩 - 使用 Canvas 2D -->
+  <canvas type="2d" id="compressCanvas" style="width: 1px; height: 1px; position: fixed; left: -9999px;"></canvas>
+</view>

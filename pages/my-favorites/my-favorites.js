@@ -1,8 +1,9 @@
-const app = getApp()
-
+// pages/my-favorites/my-favorites.js
 Page({
   data: {
-    items: []
+    items: [],
+    loading: false,
+    showEmptyState: false
   },
 
   onLoad() {
@@ -13,15 +14,42 @@ Page({
     this.loadFavorites()
   },
 
-  // 加载收藏列表
-  loadFavorites() {
-    const items = app.getFavoriteList()
-    this.setData({
-      items: items
+  // 下拉刷新
+  onPullDownRefresh() {
+    this.loadFavorites(() => {
+      wx.stopPullDownRefresh()
     })
   },
 
-  // 跳转到详情页
+  // 加载收藏列表
+  loadFavorites(callback) {
+    this.setData({ loading: true })
+    
+    try {
+      // 获取收藏的物品ID列表
+      const favorites = wx.getStorageSync('user_favorites') || []
+      
+      // 获取所有物品
+      const localItems = wx.getStorageSync('local_items') || []
+      
+      // 筛选出收藏的物品
+      const favoriteItems = localItems.filter(item => favorites.includes(item.id))
+      
+      this.setData({
+        items: favoriteItems,
+        showEmptyState: favoriteItems.length === 0,
+        loading: false
+      })
+      
+      if (callback) callback()
+    } catch (e) {
+      console.error('加载失败:', e)
+      this.setData({ loading: false })
+      if (callback) callback()
+    }
+  },
+
+  // 跳转到详情
   goToDetail(e) {
     const id = e.currentTarget.dataset.id
     wx.navigateTo({
@@ -29,27 +57,7 @@ Page({
     })
   },
 
-  // 取消收藏
-  removeFavorite(e) {
-    const id = parseInt(e.currentTarget.dataset.id)
-    
-    wx.showModal({
-      title: '提示',
-      content: '确定取消收藏该好物吗？',
-      success: (res) => {
-        if (res.confirm) {
-          app.removeFavorite(id)
-          this.loadFavorites()
-          wx.showToast({
-            title: '已取消收藏',
-            icon: 'success'
-          })
-        }
-      }
-    })
-  },
-
-  // 返回首页
+  // 跳转到首页
   goToHome() {
     wx.switchTab({
       url: '/pages/index/index'

@@ -4,6 +4,23 @@
   padding-bottom: 40rpx;
 }
 
+/* 顶部返回栏 */
+.header-bar {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20rpx 30rpx 0;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.back-btn text {
+  font-size: 30rpx;
+  color: #667eea;
+}
+
 /* 用户卡片 */
 .user-card {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -23,6 +40,12 @@
   background-color: #fff;
 }
 
+.avatar-wrapper {
+  position: relative;
+  width: 120rpx;
+  height: 120rpx;
+}
+
 .avatar-placeholder {
   width: 120rpx;
   height: 120rpx;
@@ -32,6 +55,24 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.avatar-edit {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 40rpx;
+  height: 40rpx;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nickname-wrapper {
+  display: flex;
+  align-items: center;
 }
 
 .user-info {
@@ -103,7 +144,41 @@
   overflow: hidden;
 }
 
-/* 退出登录 */
-.logout-section {
-  margin: 40rpx 20rpx;
+/* --------- 简约风格覆盖（减少渐变/阴影） --------- */
+.profile-container {
+  background-color: #fbfbfe !important;
+}
+
+.user-card {
+  background: #ffffff !important;
+  border: 2rpx solid #eef1f5 !important;
+  padding: 50rpx 30rpx !important;
+  border-radius: 16rpx !important;
+}
+
+.avatar,
+.avatar-placeholder {
+  border: 4rpx solid rgba(0, 0, 0, 0.06) !important;
+}
+
+.nickname {
+  color: #0f172a !important;
+}
+
+.user-id {
+  color: #94a3b8 !important;
+}
+
+.login-btn {
+  color: #36bfc7 !important;
+}
+
+.stats-section {
+  box-shadow: none !important;
+  border: 2rpx solid #eef1f5 !important;
+}
+
+.menu-section {
+  border: 2rpx solid #eef1f5 !important;
+  background: #ffffff !important;
 }

@@ -3,6 +3,7 @@
     "pages/index/index",
     "pages/detail/detail",
     "pages/publish/publish",
+    "pages/edit/edit",
     "pages/profile/profile",
     "pages/my-publish/my-publish",
     "pages/my-favorites/my-favorites",
@@ -11,9 +12,10 @@
   "window": {
     "backgroundTextStyle": "light",
     "navigationBarBackgroundColor": "#fff",
-    "navigationBarTitleText": "好物分享",
+    "navigationBarTitleText": "私藏好货",
     "navigationBarTextStyle": "black"
   },
+
   "style": "v2",
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents",
@@ -29,11 +31,7 @@
     "t-dialog": "tdesign-miniprogram/dialog/dialog",
     "t-search": "tdesign-miniprogram/search/search",
     "t-swiper": "tdesign-miniprogram/swiper/swiper",
-    "t-grid": "tdesign-miniprogram/grid/grid",
     "t-loading": "tdesign-miniprogram/loading/loading",
-    "t-empty": "tdesign-miniprogram/empty/empty",
-    "t-radio": "tdesign-miniprogram/radio/radio",
-    "t-radio-group": "tdesign-miniprogram/radio-group/radio-group",
-    "t-fab": "tdesign-miniprogram/fab/fab"
+    "t-empty": "tdesign-miniprogram/empty/empty"
   }
 }

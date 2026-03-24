@@ -1,47 +1,40 @@
+<!--pages/my-publish/my-publish.wxml-->
 <view class="container">
-  <!-- 顶部提示 -->
-  <view class="header-tips">
-    <text class="tips-text">共发布 {{items.length}} 个好物</text>
+  <!-- 顶部操作栏 -->
+  <view class="header-bar" wx:if="{{items.length > 0}}">
+    <view class="clear-all-btn" bindtap="clearAllData">
+      <t-icon name="delete" size="32rpx" color="#ff4d4f" />
+      <text>清空全部</text>
+    </view>
   </view>
 
-  <!-- 物品列表 -->
-  <view wx:if="{{items.length > 0}}" class="items-list">
+  <!-- 列表 -->
+  <view class="simple-list" wx:if="{{items.length > 0}}">
     <view 
       wx:for="{{items}}" 
       wx:key="id" 
-      class="item-card"
-      bindtap="goToDetail"
-      data-id="{{item.id}}"
+      class="simple-item"
     >
-      <image class="item-image" src="{{item.image}}" mode="aspectFill" />
-      <view class="item-info">
-        <text class="item-title">{{item.title}}</text>
-        <text class="item-price">{{item.price}}</text>
-        <view class="item-stats">
-          <text class="stat-text">{{item.date}}</text>
-          <view class="stat-like">
-            <t-icon name="thumb-up" size="24rpx" />
-            <text>{{item.likes || 0}}</text>
-          </view>
+      <view class="item-main" bindtap="goToDetail" data-id="{{item.id}}">
+        <image class="item-thumb" src="{{item.image}}" mode="aspectFill" />
+        <view class="item-info">
+          <text class="item-name">{{item.title}}</text>
+          <text class="item-meta">{{item.date}}</text>
+        </view>
+      </view>
+      <view class="item-ops">
+        <view class="op-btn" catchtap="editItem" data-id="{{item.id}}">
+          <t-icon name="edit" size="28rpx" color="#667eea" />
+        </view>
+        <view class="op-btn" catchtap="deleteItem" data-id="{{item.id}}">
+          <t-icon name="delete" size="28rpx" color="#ff4d4f" />
         </view>
       </view>
     </view>
   </view>
 
   <!-- 空状态 -->
-  <view wx:else class="empty-container">
-    <t-empty
-      description="还没有发布过好物"
-      size="large"
-    >
-      <t-button
-        theme="primary"
-        size="small"
-        bindtap="goToPublish"
-        style="margin-top: 30rpx;"
-      >
-        去发布
-      </t-button>
-    </t-empty>
+  <view wx:if="{{showEmptyState}}" class="empty-container">
+    <t-empty description="还没有记录" size="large" />
   </view>
 </view>

@@ -1,5 +1,6 @@
 {
-  "navigationBarTitleText": "发布好物",
+  "navigationBarTitleText": "记录好货",
+  "navigationStyle": "custom",
   "backgroundColor": "#f5f5f5",
   "styleIsolation": "apply-shared"
 }

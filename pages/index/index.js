@@ -67,8 +67,10 @@ Page({
     this.setData({ isLoadingMore: true })
     
     setTimeout(() => {
+      // 只搜索本地数据
       const app = getApp()
-      const allItems = searchKeyword ? app.searchItems(searchKeyword) : app.globalData.items
+      const localItems = app.globalData.items || []
+      const allItems = searchKeyword ? this.searchLocalItems(localItems, searchKeyword) : localItems
       
       const startIndex = currentPage * pageSize
       const endIndex = startIndex + pageSize
@@ -156,19 +158,21 @@ Page({
     })
   },
 
+  // 加载本地物品（仅自己可见）
   loadItems() {
+    // 从全局数据读取（app.js 已初始化）
     const app = getApp()
-    const items = app.globalData.items
+    const localItems = app.globalData.items || []
     
     // 初始只加载第一页数据
     const pageSize = this.data.pageSize
-    const initialItems = items.slice(0, pageSize)
+    const initialItems = localItems.slice(0, pageSize)
     
     this.setData({
-      items: items,
+      items: localItems,
       filteredItems: initialItems,
-      showEmptyState: items.length === 0,
-      hasMore: items.length > pageSize,
+      showEmptyState: localItems.length === 0,
+      hasMore: localItems.length > pageSize,
       currentPage: 1
     })
   },
@@ -204,10 +208,11 @@ Page({
     this.searchItems(keyword)
   },
 
-  // 执行搜索
+  // 执行搜索（只搜索本地数据）
   searchItems(keyword) {
     const app = getApp()
-    const allFilteredItems = app.searchItems(keyword) || []
+    const localItems = app.globalData.items || []
+    const allFilteredItems = this.searchLocalItems(localItems, keyword)
     
     // 搜索后只显示第一页
     const pageSize = this.data.pageSize
@@ -218,6 +223,23 @@ Page({
       showEmptyState: allFilteredItems.length === 0,
       hasMore: allFilteredItems.length > pageSize,
       currentPage: 1
+    })
+  },
+
+  // 本地数据搜索方法
+  searchLocalItems(items, keyword) {
+    if (!keyword || !keyword.trim()) {
+      return items
+    }
+    
+    const lowerKeyword = keyword.toLowerCase()
+    return items.filter(item => {
+      const titleMatch = item.title && item.title.toLowerCase().includes(lowerKeyword)
+      const descMatch = item.description && item.description.toLowerCase().includes(lowerKeyword)
+      const categoryMatch = item.category && item.category.toLowerCase().includes(lowerKeyword)
+      const tagsMatch = item.tags && item.tags.some(tag => tag.toLowerCase().includes(lowerKeyword))
+      
+      return titleMatch || descMatch || categoryMatch || tagsMatch
     })
   },
 
@@ -241,6 +263,45 @@ Page({
   goToPublish() {
     wx.navigateTo({
       url: '/pages/publish/publish'
+    })
+  },
+
+  // 编辑物品
+  editItem(e) {
+    const id = e.currentTarget.dataset.id
+    wx.navigateTo({
+      url: `/pages/edit/edit?id=${id}`
+    })
+  },
+
+  // 删除物品
+  deleteItem(e) {
+    const id = e.currentTarget.dataset.id
+    
+    wx.showModal({
+      title: '确认删除',
+      content: '确定要删除这个好货吗？删除后无法恢复。',
+      confirmColor: '#ff4d4f',
+      success: (res) => {
+        if (res.confirm) {
+          // 从本地存储删除
+          const localItems = wx.getStorageSync('local_items') || []
+          const newItems = localItems.filter(item => item.id !== id)
+          wx.setStorageSync('local_items', newItems)
+          
+          // 更新全局数据
+          const app = getApp()
+          app.globalData.items = newItems
+          
+          // 刷新页面数据
+          this.loadItems()
+          
+          wx.showToast({
+            title: '已删除',
+            icon: 'success'
+          })
+        }
+      }
     })
   }
 })

@@ -9,8 +9,8 @@
       </view>
     </view>
     <view class="header-content">
-      <text class="header-title">好物分享</text>
-      <text class="header-subtitle">发现生活中的美好</text>
+      <text class="header-title">私藏好货</text>
+      <text class="header-subtitle">记录你的宝藏好物</text>
     </view>
   </view>
 
@@ -20,7 +20,7 @@
       <view class="search-box">
         <t-search
           value="{{searchKeyword}}"
-          placeholder="搜索好物"
+          placeholder="搜索记录"
           bind:change="onSearchInput"
           bind:confirm="onSearchConfirm"
           bind:clear="clearSearch"
@@ -29,16 +29,12 @@
           background="#f5f5f5"
         />
       </view>
-      <view class="publish-wrapper">
-        <t-button
-          theme="primary"
-          bindtap="goToPublish"
-          class="publish-btn"
-        >
-          去发布
-        </t-button>
-      </view>
     </view>
+  </view>
+
+  <!-- 发布按钮 -->
+  <view class="publish-fab" bindtap="goToPublish">
+    <t-icon name="add" size="48rpx" color="#fff" />
   </view>
 
   <!-- 物品列表 -->
@@ -58,7 +54,7 @@
           mode="aspectFill"
         />
         <view class="image-overlay"></view>
-        <view class="image-price">{{item.price}}</view>
+        <view class="image-price">￥{{item.price}}</view>
       </view>
       
       <!-- 内容 -->
@@ -83,10 +79,6 @@
         
         <view class="item-footer">
           <text class="item-date">{{item.date}}</text>
-          <view class="item-recommend">
-            <t-icon name="thumb-up" size="24rpx" class="recommend-icon"></t-icon>
-            <text class="recommend-count">{{item.recommend || item.likes}}</text>
-          </view>
         </view>
       </view>
     </view>

@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "编辑记录",
+  "backgroundColor": "#f7f8fa",
+  "usingComponents": {
+    "t-button": "tdesign-miniprogram/button/button",
+    "t-icon": "tdesign-miniprogram/icon/icon"
+  }
+}

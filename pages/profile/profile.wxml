@@ -1,45 +1,44 @@
 <view class="profile-container">
-  <!-- 用户信息卡片 -->
-  <view class="user-card">
-    <view class="avatar-section">
-      <image class="avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill" wx:if="{{userInfo && userInfo.avatarUrl}}" />
-      <view class="avatar-placeholder" wx:else>
-        <t-icon name="user" size="60rpx" color="#667eea" />
-      </view>
-      <view class="user-info" wx:if="{{isLoggedIn}}">
-        <text class="nickname">{{userInfo.nickName}}</text>
-        <text class="user-id">ID: {{userInfo.userId}}</text>
-      </view>
-      <view class="user-info" wx:else>
-        <button class="login-btn" bindtap="onLogin">点击登录</button>
-      </view>
-    </view>
-  </view>
 
   <!-- 数据统计 -->
   <view class="stats-section">
-    <view class="stat-item">
+    <view class="stat-item" bindtap="goToMyPublish">
       <text class="stat-num">{{stats.publishCount}}</text>
-      <text class="stat-label">我的发布</text>
+      <text class="stat-label">管理记录</text>
     </view>
-    <view class="stat-item">
-      <text class="stat-num">{{stats.likeCount}}</text>
-      <text class="stat-label">获赞数</text>
-    </view>
-    <view class="stat-item">
+    <view class="stat-item" bindtap="goToMyFavorites">
       <text class="stat-num">{{stats.favoriteCount}}</text>
       <text class="stat-label">我的收藏</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-num">{{stats.tagCount}}</text>
+      <text class="stat-label">标签</text>
     </view>
   </view>
 
   <!-- 功能列表 -->
   <view class="menu-section">
     <t-cell-group>
-      <t-cell title="我的发布" arrow bindtap="goToMyPublish">
+      <t-cell title="管理记录" arrow bindtap="goToMyPublish">
         <t-icon slot="left-icon" name="file" size="24px" />
       </t-cell>
       <t-cell title="我的收藏" arrow bindtap="goToMyFavorites">
         <t-icon slot="left-icon" name="star" size="24px" />
+      </t-cell>
+      <t-cell title="数据导入" arrow bindtap="importData">
+        <t-icon slot="left-icon" name="download" size="24px" />
+      </t-cell>
+      <t-cell title="数据导出" arrow bindtap="exportData">
+        <t-icon slot="left-icon" name="upload" size="24px" />
+      </t-cell>
+    </t-cell-group>
+  </view>
+
+  <!-- 数据管理 -->
+  <view class="menu-section">
+    <t-cell-group>
+      <t-cell title="清空数据" arrow bindtap="clearAllData">
+        <t-icon slot="left-icon" name="delete" size="24px" color="#ff4d4f" />
       </t-cell>
     </t-cell-group>
   </view>
@@ -53,8 +52,4 @@
     </t-cell-group>
   </view>
 
-  <!-- 退出登录 -->
-  <view class="logout-section" wx:if="{{isLoggedIn}}">
-    <t-button theme="danger" variant="outline" size="large" block bindtap="onLogout">退出登录</t-button>
-  </view>
 </view>
