@@ -2,8 +2,7 @@
   min-height: 100vh;
   background: linear-gradient(180deg, #f8fdff 0%, #fffaf7 50%, #f9fffc 100%);
   padding-bottom: 40rpx;
-  padding-top: calc(160rpx + env(safe-area-inset-top));
-  padding-top: calc(240rpx + constant(safe-area-inset-top));
+  padding-top: 140rpx;
   position: relative;
 }
 
@@ -26,27 +25,12 @@
   left: 0;
   right: 0;
   z-index: 200;
-  padding-top: calc(20rpx + env(safe-area-inset-top));
   padding-bottom: 0;
   overflow: hidden;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 253, 255, 0.9) 100%);
   border-radius: 0 0 40rpx 40rpx;
   box-shadow: 0 8rpx 32rpx rgba(94, 184, 191, 0.08);
   border: 1rpx solid rgba(255, 255, 255, 0.8);
-}
-
-/* 云朵装饰 */
-.home-top::before {
-  content: '';
-  position: absolute;
-  top: 30rpx;
-  right: 60rpx;
-  width: 80rpx;
-  height: 40rpx;
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 40rpx;
-  box-shadow: 0 4rpx 16rpx rgba(94, 184, 191, 0.1);
-  z-index: 1;
 }
 
 .home-top::after {
@@ -58,19 +42,6 @@
   height: 30rpx;
   background: rgba(255, 255, 255, 0.8);
   border-radius: 30rpx;
-  z-index: 1;
-}
-
-/* 礼物盒装饰 */
-.home-top .gift-box-1 {
-  position: absolute;
-  top: 40rpx;
-  left: 40rpx;
-  width: 24rpx;
-  height: 24rpx;
-  background: linear-gradient(135deg, #ffd6e7 0%, #ffafcc 100%);
-  border-radius: 6rpx;
-  box-shadow: 0 4rpx 12rpx rgba(255, 175, 204, 0.3);
   z-index: 1;
 }
 
@@ -86,17 +57,6 @@
   z-index: 1;
 }
 
-/* 简约线条装饰 */
-.container::after {
-  content: '';
-  position: absolute;
-  top: 200rpx;
-  right: 20rpx;
-  width: 60rpx;
-  height: 2rpx;
-  background: linear-gradient(90deg, transparent 0%, #5eb8bf 50%, transparent 100%);
-  z-index: 0;
-}
 
 /* 空状态装饰 */
 .empty-container::before {
@@ -161,7 +121,7 @@
 .home-top-inner {
   position: relative;
   z-index: 2;
-  padding: 12rpx 32rpx 32rpx;
+  padding: 12rpx 32rpx 24rpx;
 }
 
 .home-head-row {
@@ -169,6 +129,7 @@
   align-items: center;
   gap: 20rpx;
   margin-bottom: 0;
+  padding-bottom: 0;
 }
 
 .header-left {

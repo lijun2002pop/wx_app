@@ -62,7 +62,7 @@
     </view>
 
     <!-- 操作按钮 -->
-    <view class="action-buttons">
+    <view class="action-buttons" wx:if="{{!isShareLink}}">
       <view class="action-btn {{isFavorited ? 'active' : ''}}" bindtap="toggleFavorite">
         <t-icon name="star" size="40rpx" />
         <text>{{isFavorited ? '已收藏' : '收藏'}}</text>
@@ -75,13 +75,13 @@
     </view>
 
     <!-- 备注区域（替代评论区） -->
-    <view class="comments-section">
+    <view class="comments-section" >
       <view class="section-title">
         个人备注
       </view>
       
       <!-- 备注输入 -->
-      <view class="comment-input-area">
+      <view class="comment-input-area" wx:if="{{!isShareLink}}">
         <input 
           class="comment-input" 
           placeholder="添加个人备注..."

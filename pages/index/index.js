@@ -53,45 +53,6 @@ Page({
     }, 800)
   },
 
-  // 上拉加载更多
-  onReachBottom() {
-    if (this.data.isLoadingMore || !this.data.hasMore) return
-    
-    this.loadMoreItems()
-  },
-
-  // 加载更多数据
-  loadMoreItems() {
-    const { currentPage, pageSize, filteredItems, searchKeyword } = this.data
-    
-    this.setData({ isLoadingMore: true })
-    
-    setTimeout(() => {
-      // 只搜索本地数据
-      const app = getApp()
-      const localItems = app.globalData.items || []
-      const allItems = searchKeyword ? this.searchLocalItems(localItems, searchKeyword) : localItems
-      
-      const startIndex = currentPage * pageSize
-      const endIndex = startIndex + pageSize
-      const newItems = allItems.slice(startIndex, endIndex)
-      
-      if (newItems.length > 0) {
-        this.setData({
-          filteredItems: [...filteredItems, ...newItems],
-          currentPage: currentPage + 1,
-          hasMore: endIndex < allItems.length
-        })
-      } else {
-        this.setData({
-          hasMore: false
-        })
-      }
-      
-      this.setData({ isLoadingMore: false })
-    }, 500)
-  },
-
   // 返回顶部
   goToTop() {
     wx.pageScrollTo({

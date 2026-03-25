@@ -181,7 +181,6 @@ Page({
           // 执行清空
           wx.removeStorageSync('local_items')
           wx.removeStorageSync('user_info')
-          wx.removeStorageSync('cache_items')
           wx.removeStorageSync('item_comments')
           wx.removeStorageSync('user_favorites')
           
