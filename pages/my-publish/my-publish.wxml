@@ -1,7 +1,23 @@
 <!--pages/my-publish/my-publish.wxml-->
 <view class="container">
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-container">
+      <t-search
+        value="{{searchKeyword}}"
+        placeholder="搜索我的记录"
+        bind:change="onSearchInput"
+        bind:confirm="onSearchConfirm"
+        bind:clear="clearSearch"
+        clearable
+        shape="round"
+        background="rgba(255, 255, 255, 0.9)"
+      />
+    </view>
+  </view>
+
   <!-- 顶部操作栏 -->
-  <view class="header-bar" wx:if="{{items.length > 0}}">
+  <view class="header-bar" wx:if="{{filteredItems.length > 0}}">
     <view class="clear-all-btn" bindtap="clearAllData">
       <t-icon name="delete" size="32rpx" color="#ff4d4f" />
       <text>清空全部</text>
@@ -9,9 +25,9 @@
   </view>
 
   <!-- 列表 -->
-  <view class="simple-list" wx:if="{{items.length > 0}}">
+  <view class="simple-list" wx:if="{{filteredItems.length > 0}}">
     <view 
-      wx:for="{{items}}" 
+      wx:for="{{filteredItems}}" 
       wx:key="id" 
       class="simple-item"
     >
@@ -35,6 +51,15 @@
 
   <!-- 空状态 -->
   <view wx:if="{{showEmptyState}}" class="empty-container">
-    <t-empty description="还没有记录" size="large" />
+    <t-empty 
+      wx:if="{{searchKeyword}}" 
+      description="没有找到相关记录" 
+      size="large" 
+    />
+    <t-empty 
+      wx:else 
+      description="还没有记录" 
+      size="large" 
+    />
   </view>
 </view>

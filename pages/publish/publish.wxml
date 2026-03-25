@@ -21,7 +21,7 @@
         <input 
           class="title-input"
           value="{{formData.title}}"
-          placeholder="输入标题，让更多人看到"
+          placeholder="物品名称"
           data-field="title"
           bindinput="onInputChange"
           bindfocus="onInputFocus"
@@ -37,7 +37,7 @@
         <textarea
           class="desc-textarea"
           value="{{formData.description}}"
-          placeholder="分享使用体验、推荐理由..."
+          placeholder="物品详细信息"
           data-field="description"
           bindinput="onInputChange"
           bindfocus="onTextareaFocus"
@@ -55,7 +55,7 @@
         <input 
           class="price-input"
           value="{{formData.price}}"
-          placeholder="请输入价格"
+          placeholder="价格"
           data-field="price"
           bindinput="onInputChange"
           bindfocus="onInputFocus"
@@ -72,7 +72,7 @@
         <input 
           class="link-input"
           value="{{formData.link}}"
-          placeholder="请输入购买链接"
+          placeholder="购买链接"
           data-field="link"
           bindinput="onInputChange"
           bindfocus="onInputFocus"

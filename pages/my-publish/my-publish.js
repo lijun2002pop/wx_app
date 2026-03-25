@@ -2,6 +2,8 @@
 Page({
   data: {
     items: [],
+    filteredItems: [],
+    searchKeyword: '',
     loading: false,
     showEmptyState: false
   },
@@ -30,6 +32,7 @@ Page({
       
       this.setData({
         items: localItems,
+        filteredItems: localItems,
         showEmptyState: localItems.length === 0,
         loading: false
       })
@@ -94,6 +97,70 @@ Page({
     wx.navigateTo({
       url: '/pages/publish/publish'
     })
+  },
+
+  // 搜索输入处理
+  onSearchInput(e) {
+    let keyword = ''
+    if (e.detail) {
+      if (typeof e.detail === 'string') {
+        keyword = e.detail
+      } else if (typeof e.detail.value === 'string') {
+        keyword = e.detail.value
+      }
+    }
+    this.setData({
+      searchKeyword: keyword
+    })
+    this.searchItems(keyword)
+  },
+
+  // 搜索按钮点击
+  onSearchConfirm(e) {
+    let keyword = this.data.searchKeyword
+    if (e.detail) {
+      if (typeof e.detail === 'string') {
+        keyword = e.detail
+      } else if (typeof e.detail.value === 'string') {
+        keyword = e.detail.value
+      }
+    }
+    this.searchItems(keyword)
+  },
+
+  // 执行搜索
+  searchItems(keyword) {
+    const filteredItems = this.searchLocalItems(this.data.items, keyword)
+    
+    this.setData({
+      filteredItems: filteredItems,
+      showEmptyState: filteredItems.length === 0
+    })
+  },
+
+  // 本地数据搜索方法
+  searchLocalItems(items, keyword) {
+    if (!keyword || !keyword.trim()) {
+      return items
+    }
+    
+    const lowerKeyword = keyword.toLowerCase()
+    return items.filter(item => {
+      const titleMatch = item.title && item.title.toLowerCase().includes(lowerKeyword)
+      const descMatch = item.description && item.description.toLowerCase().includes(lowerKeyword)
+      const categoryMatch = item.category && item.category.toLowerCase().includes(lowerKeyword)
+      const tagsMatch = item.tags && item.tags.some(tag => tag.toLowerCase().includes(lowerKeyword))
+      
+      return titleMatch || descMatch || categoryMatch || tagsMatch
+    })
+  },
+
+  // 清空搜索
+  clearSearch() {
+    this.setData({
+      searchKeyword: ''
+    })
+    this.searchItems('')
   },
 
   // 清空所有数据

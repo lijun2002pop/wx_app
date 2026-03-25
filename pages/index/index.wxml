@@ -1,33 +1,29 @@
 <!--pages/index/index.wxml-->
 <view class="container">
-  <!-- 顶部栏 -->
-  <view class="header">
-    <view class="header-left" bindtap="goToProfile">
-      <image class="header-avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill" wx:if="{{userInfo && userInfo.avatarUrl}}" />
-      <view class="header-avatar-placeholder" wx:else>
-        <t-icon name="user" size="40rpx" color="#667eea" />
-      </view>
-    </view>
-    <view class="header-content">
-      <text class="header-title">私藏好货</text>
-      <text class="header-subtitle">记录你的宝藏好物</text>
-    </view>
-  </view>
-
-  <!-- 搜索栏 -->
-  <view class="search-section">
-    <view class="search-row">
-      <view class="search-box">
-        <t-search
-          value="{{searchKeyword}}"
-          placeholder="搜索记录"
-          bind:change="onSearchInput"
-          bind:confirm="onSearchConfirm"
-          bind:clear="clearSearch"
-          clearable
-          shape="round"
-          background="#f5f5f5"
-        />
+  <!-- 顶部一体区：标题行 + 搜索（单块固定，避免与搜索栏错位） -->
+  <view class="home-top">
+    <view class="home-top-inner">
+      <view class="home-head-row">
+        <view class="header-left" bindtap="goToProfile">
+          <image class="header-avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill" wx:if="{{userInfo && userInfo.avatarUrl}}" />
+          <view class="header-avatar-placeholder" wx:else>
+            <t-icon name="user" size="40rpx" color="#5eb8bf" />
+          </view>
+        </view>
+        <view class="home-search-card">
+          <view class="search-box">
+            <t-search
+              value="{{searchKeyword}}"
+              placeholder="搜索好物、标签或描述"
+              bind:change="onSearchInput"
+              bind:confirm="onSearchConfirm"
+              bind:clear="clearSearch"
+              clearable
+              shape="round"
+              background="rgba(243, 246, 249, 0.8)"
+            />
+          </view>
+        </view>
       </view>
     </view>
   </view>
@@ -54,7 +50,7 @@
           mode="aspectFill"
         />
         <view class="image-overlay"></view>
-        <view class="image-price">￥{{item.price}}</view>
+        <view class="image-price" wx:if="{{item.price}}">￥{{item.price}}</view>
       </view>
       
       <!-- 内容 -->
@@ -133,6 +129,6 @@
 
   <!-- 返回顶部按钮 -->
   <view wx:if="{{showBackTop}}" class="back-top-btn" bindtap="goToTop">
-    <t-icon name="chevron-up" size="40rpx" color="#667eea" />
+    <t-icon name="chevron-up" size="40rpx" color="#36bfc7" />
   </view>
 </view>
